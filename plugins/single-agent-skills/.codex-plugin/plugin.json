@@ -1,0 +1,27 @@
+{
+  "name": "single-agent-skills",
+  "version": "1.0.0",
+  "description": "Two focused skills for disciplined single-agent work.",
+  "author": {
+    "name": "Community contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "scope",
+    "state-machine"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Single-Agent Skills",
+    "shortDescription": "Stay scoped and preserve long-task phases.",
+    "longDescription": "Prevent scope drift and track durable phases in single-agent work.",
+    "developerName": "Community contributors",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": "Use the appropriate single-agent skill for this task."
+  }
+}

@@ -1,0 +1,3 @@
+.statem/
+__pycache__/
+*.py[cod]

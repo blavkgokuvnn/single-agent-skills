@@ -1,0 +1,20 @@
+{
+  "name": "single-agent-skills",
+  "interface": {
+    "displayName": "Single Agent Skills"
+  },
+  "plugins": [
+    {
+      "name": "single-agent-skills",
+      "source": {
+        "source": "local",
+        "path": "./plugins/single-agent-skills"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
