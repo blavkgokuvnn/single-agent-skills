@@ -3,21 +3,21 @@ initial: scope
 
 nodes:
   scope:
-    prompt: Record the objective, done test, non-goals, and material constraints. Inspect only enough to remove ambiguity.
+    prompt: Record the task objective, completion criteria, current inputs, constraints, and resume information.
     before_transfer:
       type: checklist
       items:
-        - Objective and done test are explicit
-        - Non-goals and safety constraints are explicit
+        - Objective and completion criteria are recorded
+        - Current inputs, constraints, and resume information are recorded
   work:
-    prompt: Execute the smallest coherent work pass that can satisfy the done test. Park optional improvements.
+    prompt: Perform the current task phase and record the receipt or blocker needed to resume it safely.
     before_transfer:
       type: checklist
       items:
-        - Work stayed within scope
-        - Evidence needed for verification exists or its absence is explicit
+        - The current phase reached its next transition boundary
+        - A receipt, blocker, or resume status is recorded
   verify:
-    prompt: Run one proportional verification pass against the done test. Return to work only for a concrete failed check.
+    prompt: Evaluate the recorded completion criteria against current evidence. Return to work when a named criterion is not met.
     dynamic_before_transfer:
       path: current_entry
       required: false
@@ -28,22 +28,22 @@ nodes:
         - predicate
         - command
   done:
-    prompt: Report outcome, evidence, residual uncertainty, and recovery path. Do not add optional work.
+    prompt: Record the terminal outcome, supporting evidence, unresolved items, and recovery or resume information.
 
 edges:
   - from: scope
     to: work
-    condition: Scope is frozen.
+    condition: Task state is initialized.
     max_attempts: 2
   - from: work
     to: verify
-    condition: The scoped work is complete.
+    condition: The work phase reached its verification boundary.
     max_attempts: 3
   - from: verify
     to: work
-    condition: A named verification check failed and requires a bounded repair.
+    condition: A named completion criterion is not met and work must resume.
     max_attempts: 2
   - from: verify
     to: done
-    condition: The done test passed and remaining uncertainty is recorded.
+    condition: Recorded completion criteria are met and unresolved items are recorded.
     max_attempts: 2

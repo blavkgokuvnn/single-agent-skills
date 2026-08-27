@@ -1,27 +1,29 @@
 {
   "name": "single-agent-skills",
-  "version": "1.1.0",
-  "description": "Two focused skills for disciplined single-agent work.",
+  "version": "2.0.0",
+  "description": "A focused StateM profile for durable single-agent task phases.",
   "author": {
-    "name": "Community contributors"
+    "name": "Community Contributors"
   },
   "license": "MIT",
   "keywords": [
-    "agents",
-    "scope",
-    "state-machine"
+    "single-agent",
+    "state-machine",
+    "task-state"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Single-Agent Skills",
-    "shortDescription": "Stay scoped and preserve long-task phases.",
-    "longDescription": "Prevent scope drift and track durable phases in single-agent work.",
-    "developerName": "Community contributors",
+    "shortDescription": "Track durable state for multi-phase local work.",
+    "longDescription": "Use an external StateM installation when one local task has at least three substantial phases or mutable execution state that must outlive context.",
+    "developerName": "Community Contributors",
     "category": "Productivity",
     "capabilities": [
       "Interactive",
       "Write"
     ],
-    "defaultPrompt": "Use the appropriate single-agent skill for this task."
+    "defaultPrompt": [
+      "Use $statem-single-agent locally for at least three substantial phases or durable mutable state that may outlive context."
+    ]
   }
 }

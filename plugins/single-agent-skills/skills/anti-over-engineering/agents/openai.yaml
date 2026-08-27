@@ -1,4 +1,0 @@
-interface:
-  display_name: "Anti Over-Engineering"
-  short_description: "Stop route, artifact, and polling churn"
-  default_prompt: "Use $anti-over-engineering to freeze the six-line control card, keep one active route, apply hard interrupts, preflight artifacts and long jobs, reframe after two related route failures, and stop after DONE plus one proportional verification pass."

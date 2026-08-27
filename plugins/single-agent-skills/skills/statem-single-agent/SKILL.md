@@ -1,25 +1,57 @@
 ---
 name: statem-single-agent
-description: Manage long, multi-phase single-agent work with a minimal StateM runbook. Use for at least three substantial phases, mutable execution state, or work that may outlive context; not for short tasks, token metering, delegation, or ordinary compaction.
+description: Track durable phase state for long, multi-phase work with a minimal StateM runbook. Use only when the active surface has a local Python environment and writable project filesystem, and the work has at least three substantial phases or durable mutable execution state that may outlive the current context. Do not invoke on web or mobile surfaces, in environments without local Python/filesystem access, or for short tasks and ordinary checklists.
 ---
 
 # StateM single agent
 
-Use the official [StateM](https://github.com/henryqin1997/statem) CLI. This skill does not bundle or fork the StateM core. Check `python -m statem --help`; if it is unavailable, point the user to the official repository instead of inventing an installer or vendoring the package.
+Use the official StateM core as an external dependency. This plugin contains only a portable
+`scope -> work -> verify -> done` profile; never vendor or fork the core into the plugin.
 
-Resolve this skill's directory from the loaded `SKILL.md` path. Its runbook is `assets/single-agent.yaml`.
+## Dependency gate
+
+The supported core is StateM `0.1.0` at upstream commit
+`8c3309ad3e7b265e23a4db011ff98c5f6a132bd8` (Apache-2.0).
+
+Check availability before creating or advancing task state:
+
+```text
+python -m statem --help
+```
+
+If the command is unavailable, stop and offer this pinned, user-authorized setup command:
+
+```text
+python -m pip install "git+https://github.com/henryqin1997/statem.git@8c3309ad3e7b265e23a4db011ff98c5f6a132bd8"
+```
+
+Rerun the availability check after setup. If it still fails, do not create or advance StateM state.
+Report the exact error and continue without this skill only when the user agrees.
+
+Resolve `<skill-dir>` as the directory containing this `SKILL.md`. Before starting a run, validate
+the included profile against the installed core:
+
+```text
+python -m statem validate "<skill-dir>/assets/single-agent.yaml" --strict
+```
+
+If strict validation fails, stop. Do not weaken the profile to bypass a compatibility error.
 
 ## Start or resume
+
+Implicit activation does not authorize writing task state. Start a new run only when the user
+explicitly requested durable phase tracking, or when the authorized task already includes local
+task-state files. For answer, review, or read-only diagnosis requests, do not create `.statem/`;
+describe the option instead. Reading an existing run is allowed only when it is in scope.
 
 Choose one stable, task-specific run id:
 
 ```text
-python -m statem validate <skill-dir>/assets/single-agent.yaml --strict
-python -m statem start <skill-dir>/assets/single-agent.yaml --run-id <id> --json
+python -m statem start "<skill-dir>/assets/single-agent.yaml" --run-id <id> --json
 python -m statem cur --run-id <id> --json
 ```
 
-StateM writes runtime state to `.statem/` by default. Do not commit runtime state.
+StateM writes runtime state to `.statem/` by default. Keep that directory untracked.
 
 Advance only after the current phase is complete:
 
@@ -27,15 +59,13 @@ Advance only after the current phase is complete:
 python -m statem goto <next> --run-id <id> --yes --json
 ```
 
-`--yes` confirms that the agent already checked every listed condition; it is not evidence. At `verify`, register a bounded `predicate` or `command` only when a deterministic check exists. Do not invent a fake check for judgment-only work.
+`--yes` confirms that the phase conditions were checked; it is not evidence. At `verify`, register a
+bounded `predicate` or `command` only when a deterministic check exists. Do not invent a check for
+judgment-only work.
 
 ## Boundaries
 
-- Let the host's native compaction manage context.
-- Do not use `compact-prompt`, `/clear`, Stop hooks, `llm_review`, another model, or another agent.
-- Transition only at real phase boundaries, not after every tool call.
-- Read recent history only after recovery, compaction, or uncertainty about prior transitions.
-- Treat history as execution state, not semantic truth. Final claims still require source or test evidence.
-- If StateM blocks progress incorrectly, report the exact gate and repair the runbook or continue without it; never weaken a safety check merely to advance.
-
-Tested with StateM `0.1.0` at commit `8c3309ad3e7b265e23a4db011ff98c5f6a132bd8` (Apache-2.0).
+- Transition only at meaningful phase boundaries, not after every action.
+- Treat StateM history as execution state, not semantic truth; final claims still need current evidence.
+- If StateM blocks progress incorrectly, report the exact gate and repair the profile or continue
+  without it after user agreement. Never weaken a safety condition merely to advance.
